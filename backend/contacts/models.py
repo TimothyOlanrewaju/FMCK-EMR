@@ -1,0 +1,58 @@
+from django.db import models
+from accounts.models import *
+from .models import *
+from django_countries.fields import CountryField
+
+
+
+class State(models.Model):
+    title = models.CharField(max_length=50)
+    # country = models.ForeignKey(Country,on_delete=models.SET_NULL)
+    country = CountryField(blank=True, null=True)
+
+    def __str__(self):
+        return self.title
+
+
+class LocalGovernmentArea(models.Model):
+    title = models.CharField(max_length=100)
+    state = models.ForeignKey(State,on_delete=models.SET_NULL, null=True, blank=True)
+
+    def __str__(self):
+        return self.title
+
+
+class ResidentialAddress(models.Model):
+    user = models.OneToOneField("accounts.CustomUser", on_delete=models.SET_NULL, null=True, blank=True)
+    country = CountryField(blank=True, null=True)
+    national_id = models.IntegerField()
+    state_of_origin = models.ForeignKey(State, on_delete=models.SET_NULL, null=True,blank=True)
+    local_government_area = models.ForeignKey(LocalGovernmentArea, on_delete=models.SET_NULL, null=True,blank=True)
+    address = models.CharField(max_length=500)
+    town = models.CharField(max_length=100)
+   
+
+    def __str__(self):
+        return str(self.user)
+
+
+class PermanentAddress(models.Model):
+    user = models.OneToOneField("accounts.CustomUser", on_delete=models.SET_NULL, null=True, blank=True)
+    address = models.CharField(max_length=100)
+    state_of_residence = models.ForeignKey(State, on_delete=models.SET_NULL, null=True, blank=True)
+    local_government_area_of_residence = models.ForeignKey(LocalGovernmentArea, on_delete=models.SET_NULL, null=True, blank=True)
+    town = models.CharField(max_length=100)
+    
+
+    def __str__(self):
+        return f"{self.address}, {self.state_of_residence}"
+
+class NextOfKin(models.Model):
+    user = models.OneToOneField("accounts.CustomUser", on_delete=models.SET_NULL, null=True, blank=True)
+    full_names = models.CharField(max_length=50)
+    phone_no = models.CharField(max_length=15) 
+    address = models.CharField(max_length=150)
+    email = models.EmailField()  
+
+    def __str__(self):
+        return f"{self.full_names} ({self.phone_no})"
