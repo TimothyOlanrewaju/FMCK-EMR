@@ -26,7 +26,6 @@ const StaffRegistration = ({ baseURL }) => {
   const [submitMessageType, setSubmitMessageType] = useState('');
 
   useEffect(() => {
-    // Dynamically fetch dropdown data from APIs
     const apiBase = baseURL || 'http://127.0.0.1:8000';
 
     axios.get(`${apiBase}/accountapi/gender/`)
@@ -55,12 +54,13 @@ const StaffRegistration = ({ baseURL }) => {
     if (!formData.last_name.trim()) {
       newErrors.last_name = 'Last name is required';
     }
-    if (!formData.username.trim()) {
-      newErrors.username = 'Username is required';
-    }
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
+    // if (!formData.username.trim()) {
+    //   newErrors.username = 'Username is required';
+    // }
+    // if (!formData.email.trim()) {
+    //   newErrors.email = 'Email is required';
+    // } else 
+    if (!/\S+@\S+\.\S+/.test(formData.email)) {
       newErrors.email = 'Email is invalid';
     }
     if (!formData.date_of_birth) {
@@ -146,7 +146,6 @@ const StaffRegistration = ({ baseURL }) => {
       setSubmitMessage('Registration successful!');
       setSubmitMessageType('success');
       
-      // Reset form after successful submission
       setFormData({
         first_name: '',
         last_name: '',
@@ -187,14 +186,6 @@ const StaffRegistration = ({ baseURL }) => {
 
   return (
     <div>
-      {/* Navigation Links */}
-      <div className="mb-3">
-        <a href="/forms/random-form" className="btn btn-link">Register Patient</a> | 
-        <a href="/forms/encounter" className="btn btn-link">Go to Encounter</a> | 
-        <a href="/forms/radiology" className="btn btn-link">Go to Radiology</a> | 
-        <a href="/forms/triage" className="btn btn-link">Go to Triage</a>
-      </div>
-
       <h2 className="mb-4">Staff Registration</h2>
 
       {/* Submit Message Alert */}
@@ -206,7 +197,31 @@ const StaffRegistration = ({ baseURL }) => {
 
       <form onSubmit={handleSubmit}>
         <div className="row gx-4">
-          {/* First Name */}
+          <div className="col-xxl-3 col-lg-4 col-sm-6">
+            <div className="mb-3">
+              <label className="form-label" htmlFor="user_category">Category <span className="text-danger">*</span></label>
+              <div className="input-group">
+                <span className="input-group-text">
+                  <i className="ri-nft-line"></i>
+                </span>
+                <select 
+                  className={`form-select ${errors.user_category ? 'is-invalid' : ''}`}
+                  id="user_category"
+                  name="user_category"
+                  value={formData.user_category}
+                  onChange={handleChange}
+                  required
+                >
+                  <option value="">Select Category</option>
+                  {userCategories.map(uc => (
+                    <option key={uc.id} value={uc.id}>{uc.title}</option>
+                  ))}
+                </select>
+                {errors.user_category && <div className="invalid-feedback">{errors.user_category}</div>}
+              </div>
+            </div>
+          </div>
+
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="first_name">First Name <span className="text-danger">*</span></label>
@@ -229,7 +244,6 @@ const StaffRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Last Name */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="last_name">Last Name <span className="text-danger">*</span></label>
@@ -252,7 +266,6 @@ const StaffRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Other Name */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="other_name">Other Name</label>
@@ -273,7 +286,6 @@ const StaffRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Username */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="username">Username <span className="text-danger">*</span></label>
@@ -296,10 +308,9 @@ const StaffRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Email */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
-              <label className="form-label" htmlFor="email">Email ID <span className="text-danger">*</span></label>
+              <label className="form-label" htmlFor="email">Email Address</label>
               <div className="input-group">
                 <span className="input-group-text">
                   <i className="ri-mail-open-line"></i>
@@ -389,7 +400,6 @@ const StaffRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Marital Status - Dynamically loaded */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="marital_status">Marital Status <span className="text-danger">*</span></label>
@@ -415,7 +425,6 @@ const StaffRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Religion - Dynamically loaded */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="religion">Religion</label>
@@ -439,31 +448,6 @@ const StaffRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* User Category - Dynamically loaded */}
-          <div className="col-xxl-3 col-lg-4 col-sm-6">
-            <div className="mb-3">
-              <label className="form-label" htmlFor="user_category">Category <span className="text-danger">*</span></label>
-              <div className="input-group">
-                <span className="input-group-text">
-                  <i className="ri-nft-line"></i>
-                </span>
-                <select 
-                  className={`form-select ${errors.user_category ? 'is-invalid' : ''}`}
-                  id="user_category"
-                  name="user_category"
-                  value={formData.user_category}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select Category</option>
-                  {userCategories.map(uc => (
-                    <option key={uc.id} value={uc.id}>{uc.title}</option>
-                  ))}
-                </select>
-                {errors.user_category && <div className="invalid-feedback">{errors.user_category}</div>}
-              </div>
-            </div>
-          </div>
         </div>
 
         {/* Submit Button */}

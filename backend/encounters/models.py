@@ -13,7 +13,7 @@ class Ward(models.Model):
     title = models.CharField(max_length=100)
 
 class Encounter(models.Model):
-    visit_id = models.IntegerField(default=0)
+    # visit_id = models.IntegerField(default=0)
     send_by = models.ForeignKey(CustomUser, on_delete=models.SET_NULL, null=True, blank= True, related_name='sent_encounters')
     send_to = models.ForeignKey(Clinic, on_delete=models.SET_NULL, null=True, blank=True)
     date_created = models.DateTimeField(auto_now_add=True)
