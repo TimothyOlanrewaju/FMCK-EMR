@@ -9,6 +9,7 @@ import PatientRegistration from '../pages/registration/PatientRegistration';
 import CreateRadiologyTest from '../pages/radiology/CreateRadiologyTest';
 import CreateRadiologyRequest from '../pages/radiology/CreateRadiologyRequest';
 import CreateTriage from '../pages/triage/CreateTriage';
+import UserPreview from '../pages/userpreview';
 
 function AppRoute({baseURL}) {
   return (
@@ -24,6 +25,7 @@ function AppRoute({baseURL}) {
         <Route path="/create-radiology-test" element={<CreateRadiologyTest baseURL={baseURL} />} />
         <Route path="/create-radiology-request" element={<CreateRadiologyRequest baseURL={baseURL} />} />
         <Route path="/create-triage" element={<CreateTriage baseURL={baseURL} />} />
+        <Route path="/user-preview" element={<UserPreview baseURL={baseURL}/>}/>
       </Routes>
     </div>
   );

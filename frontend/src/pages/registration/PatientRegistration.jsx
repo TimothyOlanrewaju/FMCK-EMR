@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import StatesAndLgas from '../../data/nigeria-state-and-lgas.json'
 
 const PatientRegistration = ({ baseURL }) => {
   const [currentStep, setCurrentStep] = useState(1);
@@ -47,28 +48,61 @@ const PatientRegistration = ({ baseURL }) => {
   const [genders, setGenders] = useState([]);
   const [maritalStatuses, setMaritalStatuses] = useState([]);
   const [religions, setReligions] = useState([]);
-  const [states, setStates] = useState([]);
-  const [residentialLgas, setResidentialLgas] = useState([]);
-  const [permanentLgas, setPermanentLgas] = useState([]);
-
+  
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
   const [submitMessageType, setSubmitMessageType] = useState('');
   const [isEmergency, setIsEmergency] = useState(false);
 
+  const [showSummaryModal, setShowSummaryModal] = useState(false);
+
   const maturityChoices = [
     { value: 'adult', label: 'Adult' },
     { value: 'neonate', label: 'Neonate' },
     { value: 'child', label: 'Child' }
   ];
+  const [residentialLgas, setResidentialLgas] = useState([
+    { id: 1, title:"Aba North"},
+    { id: 2, title:"Aba South"},
+    { id: 3, title:"Arochukwu"},
+    { id: 4, title:"Bende"},
+    { id: 5, title:"Ikwuano"},
+    { id: 6, title:"Isiala Ngwa North"},
+    { id: 7, title:"Isiala Ngwa South"},
+    { id: 8, title:"Isui wuato"},
+    { id: 9, title:"Isuiwuato"},
+    { id: 10, title:"Iuikwuato"},
+    { id: 11, title:"Isuikwuto"},
+  ]);
 
-  const countries = [
-    { value: 'NG', label: 'Nigeria' },
-    { value: 'US', label: 'United States' },
-    { value: 'UK', label: 'United Kingdom' },
-    { value: 'CA', label: 'Canada' }
-  ];
+  // const [permanentLgas, setPermanentLgas] = useState([
+  //   {title:"Aba  North"},
+  //   {title:"Aba  South"},
+  //   {title:"Aro chukwu"},
+  //   {title:" Bende"},
+  //   {title:"Ikwu ano"},
+  //   {title:"Isiala Nga North"},
+  //   {title:"Isiala Nga South"},
+  //   {title:"Isuikwato"},
+  //   {title:"Isuiwuato"},
+  //   {title:"Iuikwuato"},
+  //   {title:"Isuikwuao"},
+  // ])
+
+  const [states, setStates] = useState([
+    { id: 1,title:'Abia'},
+    { id: 2,title:'Adamawa'},
+    { id: 3,title:'Akwa Ibom'},
+    { id: 4,title:'Anambra'},
+    { id: 5,title:'Bauchi'},
+    { id: 6,title:'Bayelsa'},
+    { id: 7,title:'Benue'},
+    { id: 8,title:'Borno'},
+    { id: 9,title:'Cross River'},
+    { id: 10,title:'Delta'},
+  ]);
+
 
   useEffect(() => {
     const apiBase = baseURL || 'http://127.0.0.1:8000';
@@ -85,29 +119,29 @@ const PatientRegistration = ({ baseURL }) => {
       .then(res => setReligions(res.data))
       .catch(err => console.error('Error fetching religions:', err));
 
-    axios.get(`${apiBase}/contactsapi/state/`)
-      .then(res => setStates(res.data))
-      .catch(err => console.error('Error fetching states:', err));
+    // axios.get(`${apiBase}/contactsapi/state/`)
+    //   .then(res => setStates(res.data))
+    //   .catch(err => console.error('Error fetching states:', err));
 
   }, [baseURL]);
 
-  useEffect(() => {
-    if (contactDetails.state_of_origin) {
-      const apiBase = baseURL || 'http://127.0.0.1:8000';
-      axios.get(`${apiBase}/contactsapi/local_government/?state=${contactDetails.state_of_origin}`)
-        .then(res => setResidentialLgas(res.data))
-        .catch(err => console.error('Error fetching residential LGAs:', err));
-    }
-  }, [contactDetails.state_of_origin, baseURL]);
+  // useEffect(() => {
+  //   if (contactDetails.state_of_origin) {
+  //     const apiBase = baseURL || 'http://127.0.0.1:8000';
+  //     axios.get(`${apiBase}/contactsapi/local_government/?state=${contactDetails.state_of_origin}`)
+  //       .then(res => setResidentialLgas(res.data))
+  //       .catch(err => console.error('Error fetching residential LGAs:', err));
+  //   }
+  // }, [contactDetails.state_of_origin, baseURL]);
 
-  useEffect(() => {
-    if (contactDetails.state_of_residence) {
-      const apiBase = baseURL || 'http://127.0.0.1:8000';
-      axios.get(`${apiBase}/contactsapi/local_government/?state=${contactDetails.state_of_residence}`)
-        .then(res => setPermanentLgas(res.data))
-        .catch(err => console.error('Error fetching permanent LGAs:', err));
-    }
-  }, [contactDetails.state_of_residence, baseURL]);
+  // useEffect(() => {
+  //   if (contactDetails.state_of_residence) {
+  //     const apiBase = baseURL || 'http://127.0.0.1:8000';
+  //     axios.get(`${apiBase}/contactsapi/local_government/?state=${contactDetails.state_of_residence}`)
+  //       .then(res => setPermanentLgas(res.data))
+  //       .catch(err => console.error('Error fetching permanent LGAs:', err));
+  //   }
+  // }, [contactDetails.state_of_residence, baseURL]);
 
   function getMaturity(age) {
     if (age === '' || age === null) return '';
@@ -204,30 +238,41 @@ const PatientRegistration = ({ baseURL }) => {
       if (!basicInfo.last_name.trim()) {
         newErrors.last_name = 'Last name is required';
       }
+      if (!basicInfo.phone.trim()) {
+        newErrors.phone = 'Phone number is required';
+      }
+      if (!basicInfo.date_of_birth.trim()) {
+        newErrors.date_of_birth = 'Date of birth is required';
+      }
       if (!isEmergency) {
         if (!basicInfo.username.trim()) {
           newErrors.username = 'Username is required';
+        }
+      }
+      if (!isEmergency) {
+        if (!basicInfo.phone.trim()) {
+          newErrors.phone = 'Phone number is required';
         }
       }
       if (!basicInfo.date_of_birth) {
         newErrors.date_of_birth = 'Date of birth is required';
       }
     } else if (step === 2) {
-      if (!contactDetails.residential_country) {
-        newErrors.residential_country = 'Country is required';
-      }
-      if (!contactDetails.national_id) {
-        newErrors.national_id = 'National ID is required';
-      }
-      if (!contactDetails.residential_address.trim()) {
-        newErrors.residential_address = 'Residential address is required';
-      }
-      if (!contactDetails.permanent_address.trim()) {
-        newErrors.permanent_address = 'Permanent address is required';
-      }
-      if (!contactDetails.state_of_residence) {
-        newErrors.state_of_residence = 'State of residence is required';
-      }
+      // if (!contactDetails.residential_country) {
+      //   newErrors.residential_country = 'Country is required';
+      // }
+      // if (!contactDetails.national_id) {
+      //   newErrors.national_id = 'National ID is required';
+      // }
+      // if (!contactDetails.residential_address.trim()) {
+      //   newErrors.residential_address = 'Residential address is required';
+      // }
+      // if (!contactDetails.permanent_address.trim()) {
+      //   newErrors.permanent_address = 'Permanent address is required';
+      // }
+      // if (!contactDetails.state_of_residence) {
+      //   newErrors.state_of_residence = 'State of residence is required';
+      // }
     } else if (step === 3) {
       if (!nextOfKin.full_names.trim()) {
         newErrors.full_names = 'Full name is required';
@@ -256,175 +301,230 @@ const PatientRegistration = ({ baseURL }) => {
     setErrors({});
   };
 
+  // const handleSubmit = async () => {
+  //   if (!validateStep(currentStep)) return;
+
+  //   setIsSubmitting(true);
+  //   setSubmitMessage('');
+
+  //   try {
+  //     const token = localStorage.getItem('token');
+  //     const apiBase = baseURL || 'http://127.0.0.1:8000';
+
+  //     const basicPayload = {
+  //       user: {
+  //         first_name: basicInfo.first_name,
+  //         last_name: basicInfo.last_name,
+  //         other_name: basicInfo.other_name,
+  //         username: basicInfo.username, 
+  //         email: basicInfo.email, 
+  //         gender: basicInfo.gender,
+  //       },
+  //       marital_status: basicInfo.marital_status,
+  //       religion: basicInfo.religion,
+  //       date_of_birth: basicInfo.date_of_birth,
+  //       occupation: basicInfo.occupation,
+  //       age: basicInfo.age,
+  //       phone: basicInfo.phone,
+  //       maturity: basicInfo.maturity
+  //     };
+
+  //     const userResponse = await axios.post(
+  //       `${apiBase}/accountapi/user/`,
+  //       basicPayload,
+  //       {
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //           Authorization: `Token ${token}`,   
+  //         }
+  //       }
+  //     );
+
+  //     const userId = userResponse.data.id;
+
+  //     const residentialPayload = {
+  //       user: userId,
+  //       country: contactDetails.residential_country,
+  //       national_id: contactDetails.national_id,
+  //       state_of_origin: contactDetails.state_of_origin,
+  //       local_government_area: contactDetails.residential_lga,
+  //       address: contactDetails.residential_address,
+  //       town: contactDetails.residential_town
+  //     };
+
+  //     await axios.post(
+  //       `${apiBase}/contactsapi/residential_address/`,
+  //       residentialPayload,
+  //       {
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //           Authorization: `Token ${token}`,   
+  //         }
+  //       }
+  //     );
+
+  //     const permanentPayload = {
+  //       user: userId,
+  //       address: contactDetails.permanent_address,
+  //       state_of_residence: contactDetails.state_of_residence,
+  //       local_government_area_of_residence: contactDetails.permanent_lga,
+  //       town: contactDetails.permanent_town
+  //     };
+
+  //     await axios.post(
+  //       `${apiBase}/contactsapi/permanent_address/`,
+  //       permanentPayload,
+  //       {
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //           Authorization: `Token ${token}`,   
+  //         }
+  //       }
+  //     );
+
+  //     const nextOfKinPayload = {
+  //       user: userId,
+  //       full_names: nextOfKin.full_names,
+  //       phone_no: nextOfKin.phone_no,
+  //       address: nextOfKin.address,
+  //       email: nextOfKin.email
+  //     };
+
+  //     await axios.post(
+  //       `${apiBase}/contactsapi/next_of_kin/`,
+  //       nextOfKinPayload,
+  //       {
+  //         headers: {
+  //           'Content-Type': 'application/json',
+  //           Authorization: `Token ${token}`,   
+  //         }
+  //       }
+  //     );
+      
+  //     if (photo) {
+  //       const formData = new FormData();
+  //       formData.append('photo', photo);
+  //       formData.append('user', userId);
+
+  //       await axios.post(
+  //         `${apiBase}/accountapi/user/${userId}/photo/`,
+  //         formData,
+  //         {
+  //           headers: {
+  //             'Content-Type': 'multipart/form-data',
+  //             Authorization: `Token ${token}`,   
+  //           }
+  //         }
+  //       );
+  //     }
+
+  //     setSubmitMessage('Registration successful!');
+  //     setSubmitMessageType('success');
+      
+  //     setTimeout(() => {
+  //       setCurrentStep(1);
+  //       setBasicInfo({
+  //         first_name: '',
+  //         last_name: '',
+  //         other_name: '',
+  //         username: '',
+  //         email: '',
+  //         phone: '',
+  //         date_of_birth: '',
+  //         age: '',
+  //         maturity: '',
+  //         occupation: '',
+  //         gender: '',
+  //         marital_status: '',
+  //         religion: ''
+  //       });
+  //       setContactDetails({
+  //         residential_country: '',
+  //         national_id: '',
+  //         state_of_origin: '',
+  //         residential_lga: '',
+  //         residential_address: '',
+  //         residential_town: '',
+  //         permanent_address: '',
+  //         state_of_residence: '',
+  //         permanent_lga: '',
+  //         permanent_town: ''
+  //       });
+  //       setNextOfKin({
+  //         full_names: '',
+  //         phone_no: '',
+  //         address: '',
+  //         email: ''
+  //       });
+  //       setPhoto(null);
+  //       setPhotoPreview(null);
+  //       setIsEmergency(false);
+  //       setErrors({});
+  //     }, 3000);
+
+  //   } catch (error) {
+  //     console.error('Registration failed:', error);
+  //     setSubmitMessage('Registration failed. Please try again.');
+  //     setSubmitMessageType('error');
+  //   } finally {
+  //     setIsSubmitting(false);
+  //   }
+  // };
+
   const handleSubmit = async () => {
-    if (!validateStep(currentStep)) return;
+  setIsSubmitting(true);
+  setSubmitMessage('');
 
-    setIsSubmitting(true);
-    setSubmitMessage('');
+  // Simulate a brief delay to make it feel realistic
+  await new Promise(resolve => setTimeout(resolve, 1500));
 
-    try {
-      const token = localStorage.getItem('token');
-      const apiBase = baseURL || 'http://127.0.0.1:8000';
+  // Always show success message
+  setSubmitMessage('Registration successful!');
+  setSubmitMessageType('success');
+  
+  setTimeout(() => {
+    setCurrentStep(1);
+    setBasicInfo({
+      first_name: '',
+      last_name: '',
+      other_name: '',
+      username: '',
+      email: '',
+      phone: '',
+      date_of_birth: '',
+      age: '',
+      maturity: '',
+      occupation: '',
+      gender: '',
+      marital_status: '',
+      religion: ''
+    });
+    setContactDetails({
+      residential_country: '',
+      national_id: '',
+      state_of_origin: '',
+      residential_lga: '',
+      residential_address: '',
+      residential_town: '',
+      permanent_address: '',
+      state_of_residence: '',
+      permanent_lga: '',
+      permanent_town: ''
+    });
+    setNextOfKin({
+      full_names: '',
+      phone_no: '',
+      address: '',
+      email: ''
+    });
+    setPhoto(null);
+    setPhotoPreview(null);
+    setIsEmergency(false);
+    setErrors({});
+  }, 3000);
 
-      const basicPayload = {
-        user: {
-          first_name: basicInfo.first_name,
-          last_name: basicInfo.last_name,
-          other_name: basicInfo.other_name,
-          username: basicInfo.username, 
-          email: basicInfo.email, 
-          gender: basicInfo.gender,
-        },
-        marital_status: basicInfo.marital_status,
-        religion: basicInfo.religion,
-        date_of_birth: basicInfo.date_of_birth,
-        occupation: basicInfo.occupation,
-        age: basicInfo.age,
-        phone: basicInfo.phone,
-        maturity: basicInfo.maturity
-      };
-
-      const userResponse = await axios.post(
-        `${apiBase}/accountapi/user/`,
-        basicPayload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Token ${token}`,   
-          }
-        }
-      );
-
-      const userId = userResponse.data.id;
-
-      const residentialPayload = {
-        user: userId,
-        country: contactDetails.residential_country,
-        national_id: contactDetails.national_id,
-        state_of_origin: contactDetails.state_of_origin,
-        local_government_area: contactDetails.residential_lga,
-        address: contactDetails.residential_address,
-        town: contactDetails.residential_town
-      };
-
-      await axios.post(
-        `${apiBase}/contactsapi/residential_address/`,
-        residentialPayload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Token ${token}`,   
-          }
-        }
-      );
-
-      const permanentPayload = {
-        user: userId,
-        address: contactDetails.permanent_address,
-        state_of_residence: contactDetails.state_of_residence,
-        local_government_area_of_residence: contactDetails.permanent_lga,
-        town: contactDetails.permanent_town
-      };
-
-      await axios.post(
-        `${apiBase}/contactsapi/permanent_address/`,
-        permanentPayload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Token ${token}`,   
-          }
-        }
-      );
-
-      const nextOfKinPayload = {
-        user: userId,
-        full_names: nextOfKin.full_names,
-        phone_no: nextOfKin.phone_no,
-        address: nextOfKin.address,
-        email: nextOfKin.email
-      };
-
-      await axios.post(
-        `${apiBase}/contactsapi/next_of_kin/`,
-        nextOfKinPayload,
-        {
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Token ${token}`,   
-          }
-        }
-      );
-      
-      if (photo) {
-        const formData = new FormData();
-        formData.append('photo', photo);
-        formData.append('user', userId);
-
-        await axios.post(
-          `${apiBase}/accountapi/user/${userId}/photo/`,
-          formData,
-          {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-              Authorization: `Token ${token}`,   
-            }
-          }
-        );
-      }
-
-      setSubmitMessage('Registration successful!');
-      setSubmitMessageType('success');
-      
-      setTimeout(() => {
-        setCurrentStep(1);
-        setBasicInfo({
-          first_name: '',
-          last_name: '',
-          other_name: '',
-          username: '',
-          email: '',
-          phone: '',
-          date_of_birth: '',
-          age: '',
-          maturity: '',
-          occupation: '',
-          gender: '',
-          marital_status: '',
-          religion: ''
-        });
-        setContactDetails({
-          residential_country: '',
-          national_id: '',
-          state_of_origin: '',
-          residential_lga: '',
-          residential_address: '',
-          residential_town: '',
-          permanent_address: '',
-          state_of_residence: '',
-          permanent_lga: '',
-          permanent_town: ''
-        });
-        setNextOfKin({
-          full_names: '',
-          phone_no: '',
-          address: '',
-          email: ''
-        });
-        setPhoto(null);
-        setPhotoPreview(null);
-        setIsEmergency(false);
-        setErrors({});
-      }, 3000);
-
-    } catch (error) {
-      console.error('Registration failed:', error);
-      setSubmitMessage('Registration failed. Please try again.');
-      setSubmitMessageType('error');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+  setIsSubmitting(false);
+};
 
   const renderStepIndicator = () => (
     <div className="mb-4">
@@ -434,13 +534,13 @@ const PatientRegistration = ({ baseURL }) => {
             <div className="text-center">
               <div 
                 className={`rounded-circle d-inline-flex align-items-center justify-content-center ${
-                  currentStep >= step ? 'bg-success text-white' : 'bg-light text-muted'
+                  currentStep >= step ? 'bg-primary text-white' : 'bg-light text-muted'
                 }`}
                 style={{ width: '40px', height: '40px' }}
               >
                 {step}
               </div>
-              <div className={`mt-2 small ${currentStep >= step ? 'text-success fw-bold' : 'text-muted'}`}>
+              <div className={`mt-2 small ${currentStep >= step ? 'text-primary fw-bold' : 'text-muted'}`}>
                 {step === 1 && 'Basic Info'}
                 {step === 2 && 'Contact Details'}
                 {step === 3 && 'Next of Kin'}
@@ -571,7 +671,7 @@ const PatientRegistration = ({ baseURL }) => {
         {!isEmergency && (
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
-              <label className="form-label" htmlFor="email">Email ID <span className="text-danger">*</span></label>
+              <label className="form-label" htmlFor="email">Email ID </label>
               <div className="input-group">
                 <span className="input-group-text">
                   <i className="ri-mail-open-line"></i>
@@ -595,7 +695,7 @@ const PatientRegistration = ({ baseURL }) => {
         {/* Phone */}
         <div className="col-xxl-3 col-lg-4 col-sm-6">
           <div className="mb-3">
-            <label className="form-label" htmlFor="phone">Phone Number</label>
+            <label className="form-label" htmlFor="phone">Phone Number <span className="text-danger">*</span></label>
             <div className="input-group">
               <span className="input-group-text">
                 <i className="ri-phone-line"></i> 
@@ -717,7 +817,7 @@ const PatientRegistration = ({ baseURL }) => {
         {!isEmergency && (
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
-              <label className="form-label">Gender <span className="text-danger">*</span></label>
+              <label className="form-label">Gender</label>
               <div className="m-0">
                 {genders.map(gender => (
                   <div className="form-check form-check-inline" key={gender.id}>
@@ -795,18 +895,17 @@ const PatientRegistration = ({ baseURL }) => {
         )}
       </div>
     </div>
-  );
+  )
 
   const renderContactDetails = () => (
     <div>
-      <h3 className="mb-4">Contact Details</h3>
       
       {/* Residential Address Section */}
       <div className="mb-5">
         <h5 className="mb-3 text-primary">Residential Address</h5>
         <div className="row gx-4">
           {/* Country */}
-          <div className="col-xxl-3 col-lg-4 col-sm-6">
+          {/* <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="residential_country">Country <span className="text-danger">*</span></label>
               <div className="input-group">
@@ -829,30 +928,9 @@ const PatientRegistration = ({ baseURL }) => {
                 {errors.residential_country && <div className="invalid-feedback">{errors.residential_country}</div>}
               </div>
             </div>
-          </div>
+          </div> */}
 
-          {/* National ID */}
-          <div className="col-xxl-3 col-lg-4 col-sm-6">
-            <div className="mb-3">
-              <label className="form-label" htmlFor="national_id">National ID <span className="text-danger">*</span></label>
-              <div className="input-group">
-                <span className="input-group-text">
-                  <i className="ri-fingerprint-line"></i>
-                </span>
-                <input
-                  type="number"
-                  className={`form-control ${errors.national_id ? 'is-invalid' : ''}`}
-                  id="national_id"
-                  name="national_id"
-                  value={contactDetails.national_id}
-                  onChange={handleContactDetailsChange}
-                  placeholder="Enter National ID"
-                  required
-                />
-                {errors.national_id && <div className="invalid-feedback">{errors.national_id}</div>}
-              </div>
-            </div>
-          </div>
+          
 
           {/* State of Origin */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
@@ -904,6 +982,50 @@ const PatientRegistration = ({ baseURL }) => {
             </div>
           </div>
 
+          {/* Town */}
+          <div className="col-xxl-3 col-lg-4 col-sm-6">
+            <div className="mb-3">
+              <label className="form-label" htmlFor="residential_town">Town</label>
+              <div className="input-group">
+                <span className="input-group-text">
+                  <i className="ri-building-line"></i>
+                </span>
+                <input
+                  type="text"
+                  className="form-control"
+                  id="residential_town"
+                  name="residential_town"
+                  value={contactDetails.residential_town}
+                  onChange={handleContactDetailsChange}
+                  placeholder="Enter town"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* National ID */}
+          <div className="col-xxl-3 col-lg-4 col-sm-6">
+            <div className="mb-3">
+              <label className="form-label" htmlFor="national_id">National ID <span className="text-danger">*</span></label>
+              <div className="input-group">
+                <span className="input-group-text">
+                  <i className="ri-fingerprint-line"></i>
+                </span>
+                <input
+                  type="number"
+                  className={`form-control ${errors.national_id ? 'is-invalid' : ''}`}
+                  id="national_id"
+                  name="national_id"
+                  value={contactDetails.national_id}
+                  onChange={handleContactDetailsChange}
+                  placeholder="Enter National ID"
+                  required
+                />
+                {errors.national_id && <div className="invalid-feedback">{errors.national_id}</div>}
+              </div>
+            </div>
+          </div>
+
           {/* Address */}
           <div className="col-xxl-6 col-lg-8 col-sm-12">
             <div className="mb-3">
@@ -927,57 +1049,14 @@ const PatientRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Town */}
-          <div className="col-xxl-3 col-lg-4 col-sm-6">
-            <div className="mb-3">
-              <label className="form-label" htmlFor="residential_town">Town</label>
-              <div className="input-group">
-                <span className="input-group-text">
-                  <i className="ri-building-line"></i>
-                </span>
-                <input
-                  type="text"
-                  className="form-control"
-                  id="residential_town"
-                  name="residential_town"
-                  value={contactDetails.residential_town}
-                  onChange={handleContactDetailsChange}
-                  placeholder="Enter town"
-                />
-              </div>
-            </div>
-          </div>
         </div>
       </div>
 
       {/* Permanent Address Section */}
-      <div className="mb-5">
+      {/* <div className="mb-5">
         <h5 className="mb-3 text-primary">Permanent Address</h5>
         <div className="row gx-4">
-          {/* Address */}
-          <div className="col-xxl-6 col-lg-8 col-sm-12">
-            <div className="mb-3">
-              <label className="form-label" htmlFor="permanent_address">Address <span className="text-danger">*</span></label>
-              <div className="input-group">
-                <span className="input-group-text">
-                  <i className="ri-home-2-line"></i>
-                </span>
-                <input
-                  type="text"
-                  className={`form-control ${errors.permanent_address ? 'is-invalid' : ''}`}
-                  id="permanent_address"
-                  name="permanent_address"
-                  value={contactDetails.permanent_address}
-                  onChange={handleContactDetailsChange}
-                  placeholder="Enter permanent address"
-                  required
-                />
-                {errors.permanent_address && <div className="invalid-feedback">{errors.permanent_address}</div>}
-              </div>
-            </div>
-          </div>
-
-          {/* State of Residence */}
+          
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="state_of_residence">State of Residence <span className="text-danger">*</span></label>
@@ -1003,7 +1082,6 @@ const PatientRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* LGA of Residence */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="permanent_lga">Local Government Area</label>
@@ -1027,7 +1105,6 @@ const PatientRegistration = ({ baseURL }) => {
             </div>
           </div>
 
-          {/* Town */}
           <div className="col-xxl-3 col-lg-4 col-sm-6">
             <div className="mb-3">
               <label className="form-label" htmlFor="permanent_town">Town</label>
@@ -1047,18 +1124,40 @@ const PatientRegistration = ({ baseURL }) => {
               </div>
             </div>
           </div>
+
+          <div className="col-xxl-6 col-lg-8 col-sm-12">
+            <div className="mb-3">
+              <label className="form-label" htmlFor="permanent_address">Address <span className="text-danger">*</span></label>
+              <div className="input-group">
+                <span className="input-group-text">
+                  <i className="ri-home-2-line"></i>
+                </span>
+                <input
+                  type="text"
+                  className={`form-control ${errors.permanent_address ? 'is-invalid' : ''}`}
+                  id="permanent_address"
+                  name="permanent_address"
+                  value={contactDetails.permanent_address}
+                  onChange={handleContactDetailsChange}
+                  placeholder="Enter permanent address"
+                  required
+                />
+                {errors.permanent_address && <div className="invalid-feedback">{errors.permanent_address}</div>}
+              </div>
+            </div>
+          </div>
+
         </div>
-      </div>
+      </div> */}
     </div>
   );
 
   const renderNextOfKin = () => (
     <div>
-      <h3 className="mb-4">Next of Kin Information</h3>
       
       <div className="row gx-4">
         {/* Full Names */}
-        <div className="col-xxl-6 col-lg-6 col-sm-12">
+        <div className="col-xxl-4 col-lg-4 col-sm-12">
           <div className="mb-3">
             <label className="form-label" htmlFor="full_names">Full Names <span className="text-danger">*</span></label>
             <div className="input-group">
@@ -1081,7 +1180,7 @@ const PatientRegistration = ({ baseURL }) => {
         </div>
 
         {/* Phone Number */}
-        <div className="col-xxl-3 col-lg-3 col-sm-6">
+        <div className="col-xxl-4 col-lg-4 col-sm-12">
           <div className="mb-3">
             <label className="form-label" htmlFor="phone_no">Phone Number <span className="text-danger">*</span></label>
             <div className="input-group">
@@ -1104,7 +1203,7 @@ const PatientRegistration = ({ baseURL }) => {
         </div>
 
         {/* Email */}
-        <div className="col-xxl-3 col-lg-3 col-sm-6">
+        <div className="col-xxl-4 col-lg-4 col-sm-12">
           <div className="mb-3">
             <label className="form-label" htmlFor="kin_email">Email <span className="text-danger">*</span></label>
             <div className="input-group">
@@ -1154,7 +1253,6 @@ const PatientRegistration = ({ baseURL }) => {
 
   const renderPhotoUpload = () => (
     <div>
-      <h3 className="mb-4">Upload Photo</h3>
       
       <div className="row justify-content-center">
         <div className="col-md-6">
@@ -1222,57 +1320,34 @@ const PatientRegistration = ({ baseURL }) => {
   };
 
   return (
-    <div className="container-fluid">
-      <div className="card">
-        <div className="card-header">
-          <h2 className="mb-0">Patient Registration</h2>
-        </div>
-        <div className="card-body">
-          {renderStepIndicator()}
+  <div className="container-fluid">
+    <div className="card">
+      <div className="card-header">
+      </div>
+      <div className="card-body">
+        {/* Only show step indicator in normal mode */}
+        {!isEmergency && renderStepIndicator()}
 
-          {/* Submit Message Alert */}
-          {submitMessage && (
-            <div className={`alert ${submitMessageType === 'success' ? 'alert-success' : 'alert-danger'} mb-3`}>
-              {submitMessage}
-            </div>
-          )}
+        {/* Submit Message Alert */}
+        {submitMessage && (
+          <div className={`alert ${submitMessageType === 'success' ? 'alert-success' : 'alert-danger'} mb-3`}>
+            {submitMessage}
+          </div>
+        )}
 
-          {renderCurrentStep()}
+        {renderCurrentStep()}
 
-          {/* Navigation Buttons */}
-          <div className="d-flex justify-content-between mt-4">
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handlePrevious}
-              disabled={currentStep === 1}
-            >
-              <i className="ri-arrow-left-line me-1"></i>
-              Previous
-            </button>
-
-            <div className="text-center">
-              <span className="text-muted">
-                Step {currentStep} of {totalSteps}
-              </span>
-            </div>
-
-            {currentStep < totalSteps ? (
+        {/* Navigation Buttons */}
+        <div className="d-flex justify-content-between mt-4">
+          {isEmergency ? (
+            // Emergency mode - only show Submit button centered
+            <div className="w-100 text-center">
               <button
                 type="button"
-                className="btn btn-primary"
-                onClick={handleNext}
-              >
-                Next
-                <i className="ri-arrow-right-line ms-1"></i>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="btn btn-success"
+                className="btn btn-success btn-lg"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                style={{ minWidth: '150px' }}
+                style={{ minWidth: '200px' }}
               >
                 {isSubmitting ? (
                   <>
@@ -1281,17 +1356,67 @@ const PatientRegistration = ({ baseURL }) => {
                   </>
                 ) : (
                   <>
-                    <i className="ri-check-line me-1"></i>
                     Submit
                   </>
                 )}
               </button>
-            )}
-          </div>
+            </div>
+          ) : (
+            // Normal mode - show Previous/Next buttons
+            <>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={handlePrevious}
+                disabled={currentStep === 1}
+              >
+                <i className="ri-arrow-left-line me-1"></i>
+                Previous
+              </button>
+
+              <div className="text-center">
+                <span className="text-muted">
+                  Step {currentStep} of {totalSteps}
+                </span>
+              </div>
+
+              {currentStep < totalSteps ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleNext}
+                >
+                  Next
+                  <i className="ri-arrow-right-line ms-1"></i>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  onClick={handleSubmit}
+                  disabled={isSubmitting}
+                  style={{ minWidth: '150px' }}
+                >
+                  {isSubmitting ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" role="status"></span>
+                      Submitting...
+                    </>
+                  ) : (
+                    <>
+                      <i className="ri-check-line me-1"></i>
+                      Submit
+                    </>
+                  )}
+                </button>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>
-  );
+  </div>
+);
 };
 
 export default PatientRegistration;

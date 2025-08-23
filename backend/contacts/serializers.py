@@ -1,132 +1,69 @@
 from rest_framework import serializers
-from .models import State, LocalGovernmentArea, ResidentialAddress, PermanentAddress, NextOfKin
-from accounts.models import *
-from django_countries.serializers import CountryFieldMixin
+from .models import *
+
+class ContinentSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Continent
+        fields = "__all__"
 
 
+class CountrySerializer(serializers.ModelSerializer):
+    continent_name = serializers.CharField(source="continent.title", read_only=True)
 
-
-
+    class Meta:
+        model = Country
+        fields = ["id", "title", "continent", "continent_name"]
 
 
 class StateSerializer(serializers.ModelSerializer):
+    country_name = serializers.CharField(source="country.title", read_only=True)
+
     class Meta:
         model = State
-        fields = '__all__'
+        fields = ["id", "title", "country", "country_name"]
+
 
 class LocalGovernmentAreaSerializer(serializers.ModelSerializer):
-    state = StateSerializer(read_only=True)
-    state_id = serializers.PrimaryKeyRelatedField(
-        queryset=State.objects.all(), source='state', write_only=True, allow_null=True
-    )
+    state_name = serializers.CharField(source="state.title", read_only=True)
 
     class Meta:
         model = LocalGovernmentArea
-        fields = ['id', 'title', 'state', 'state_id']
+        fields = ["id", "title", "state", "state_name"]
 
-class ResidentialAddressSerializer(CountryFieldMixin, serializers.ModelSerializer):
-    user = serializers.StringRelatedField(read_only=True)  # Returns username
-    user_id = serializers.PrimaryKeyRelatedField(
-        queryset=CustomUser.objects.all(), source='user', write_only=True, allow_null=True
-    )
-    state_of_origin = StateSerializer(read_only=True)
-    state_of_origin_id = serializers.PrimaryKeyRelatedField(
-        queryset=State.objects.all(), source='state_of_origin', write_only=True, allow_null=True
-    )
-    local_government_area = LocalGovernmentAreaSerializer(read_only=True)
-    local_government_area_id = serializers.PrimaryKeyRelatedField(
-        queryset=LocalGovernmentArea.objects.all(), source='local_government_area', write_only=True, allow_null=True
-    )
+
+class ResidentialAddressSerializer(serializers.ModelSerializer):
+    user_name = serializers.CharField(source="user.get_full_name", read_only=True)
+    state_of_origin_name = serializers.CharField(source="state_of_origin.title", read_only=True)
+    lga_name = serializers.CharField(source="local_government_area.title", read_only=True)
+    country_name = serializers.CharField(source="country.title", read_only=True)
 
     class Meta:
         model = ResidentialAddress
         fields = [
-            'id', 'user', 'user_id', 'phone1', 'phone2', 'country', 'national_id',
-            'state_of_origin', 'state_of_origin_id', 'local_government_area', 'local_government_area_id',
-            'address', 'town'
+            "id", "user", "user_name", "phone1", "phone2", "country", "country_name",
+            "national_id", "state_of_origin", "state_of_origin_name",
+            "local_government_area", "lga_name", "address", "town"
         ]
 
+
 class PermanentAddressSerializer(serializers.ModelSerializer):
-    user = serializers.StringRelatedField(read_only=True)
-    user_id = serializers.PrimaryKeyRelatedField(
-        queryset=CustomUser.objects.all(), source='user', write_only=True, allow_null=True
-    )
-    state_of_residence = StateSerializer(read_only=True)
-    state_of_residence_id = serializers.PrimaryKeyRelatedField(
-        queryset=State.objects.all(), source='state_of_residence', write_only=True, allow_null=True
-    )
-    local_government_area_of_residence = LocalGovernmentAreaSerializer(read_only=True)
-    local_government_area_of_residence_id = serializers.PrimaryKeyRelatedField(
-        queryset=LocalGovernmentArea.objects.all(), source='local_government_area_of_residence', write_only=True, allow_null=True
-    )
+    user_name = serializers.CharField(source="user.get_full_name", read_only=True)
+    state_name = serializers.CharField(source="state_of_residence.title", read_only=True)
+    lga_name = serializers.CharField(source="local_government_area_of_residence.title", read_only=True)
 
     class Meta:
         model = PermanentAddress
         fields = [
-            'id', 'user', 'user_id', 'address', 'state_of_residence', 'state_of_residence_id',
-            'local_government_area_of_residence', 'local_government_area_of_residence_id', 'town'
+            "id", "user", "user_name", "address",
+            "state_of_residence", "state_name",
+            "local_government_area_of_residence", "lga_name",
+            "town"
         ]
 
+
 class NextOfKinSerializer(serializers.ModelSerializer):
-    user = serializers.StringRelatedField(read_only=True)
-    user_id = serializers.PrimaryKeyRelatedField(
-        queryset=CustomUser.objects.all(), source='user', write_only=True, allow_null=True
-    )
+    user_name = serializers.CharField(source="user.get_full_name", read_only=True)
 
     class Meta:
         model = NextOfKin
-        fields = ['id', 'user', 'user_id', 'full_names', 'phone_no', 'address', 'email']
-
-
-
-## Sir Chuks serializers
-
-
-class StateSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = State
-            fields = '__all__'
-
-class LocalGovernmentAreaSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = LocalGovernmentArea
-            fields = '__all__'
-
-class ResidentialAddressSerializer(serializers.ModelSerializer):
-    get_user_residential = serializers.SerializerMethodField(read_only=True)
-    
-    class Meta:
-            model = ResidentialAddress
-            fields = '__all__'
-
-    def get_user_residential(self,obj):
-         return{
-             'state_of_origin':obj.state_of_origin.title,
-             'local_government_area':obj.local_government_area.title
-         }
-         
-         
-         
-class PermanentAddressSerializer(serializers.ModelSerializer):
-    get_user_permanentAddress = serializers.SerializerMethodField(read_only=True)
-    class Meta:
-        model = PermanentAddress
-        fields = '__all__'
-        
-        
-        def get_user_permanentAddress(self,obj):
-         return{
-             'state_of_residence':obj.state_of_residence.title,
-             'local_government_area_of_residence':obj.local_government_area_of_residence.title
-         }
-                
-
-
-class NextOfKinSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = NextOfKin
-            fields = '__all__'
-
-
-
-
+        fields = ["id", "user", "user_name", "full_names", "phone_no", "address", "email"]

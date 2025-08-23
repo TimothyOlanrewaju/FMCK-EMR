@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     'visits',
     'triages',
     'encounters',
+
     
 ]
 
