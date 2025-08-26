@@ -1,11 +1,32 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react';
 
-const user_summary = () => {
+function UserSummary(props) {
+  const [user, setUser] = useState(null)
+  const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    async function fetchData() {
+      setLoading(true)
+      const response = await fetch('https://api.example.com/users/' + props.userId)
+      const data = await response.json()
+      setUser(data)
+      setLoading(false)
+    }
+
+    fetchData()
+  }, []) 
+
+  function handleClick() {
+    alert('User: ' + user.name) 
+  }
+
   return (
     <div>
-      <p>This is the user profile summary page</p>
+      <h1>User Info</h1>
+      {loading ? <p>Loading...</p> : <p>{user.name}</p>}
+      <button onClick={handleClick}>Show User</button>
     </div>
   )
 }
 
-export default user_summary
+export default UserSummary
